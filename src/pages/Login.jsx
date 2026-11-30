@@ -1,22 +1,24 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-// TODO Etape 3 : Importer { useDispatch } depuis 'react-redux' et { loginSuccess } depuis '../redux/authSlice'
+import { useDispatch } from 'react-redux';
 import api from '../services/api';
+import { loginSuccess } from '../redux/authSlice';
 
 export default function Login() {
   const [email, setEmail] = useState('etudiant@polytecsousse.tn');
   const [password, setPassword] = useState('mern2026');
   const [erreur, setErreur] = useState('');
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
       setErreur('');
-      // TODO Etape 3 :
-      // 1. const res = await api.post('/auth/login', { email, password });
-      // 2. dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
-      // 3. navigate('/articles');
+      const res = await api.post('/auth/login', { email, password });
+      // Envoie { token, user } au reducer authSlice
+      dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
+      navigate('/articles');
     } catch (err) {
       setErreur(err.response?.data?.message || 'Identifiants invalides.');
     }

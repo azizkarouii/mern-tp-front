@@ -1,7 +1,13 @@
 import React from 'react';
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import { logout } from '../redux/authSlice';
 
 export default function Navbar() {
+  const user = useSelector((state) => state.auth.user);
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+
   return (
     <header style={{ backgroundColor: '#1e3a8a', color: 'white', padding: '14px 20px' }}>
       <div className="container" style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -21,6 +27,19 @@ export default function Navbar() {
           <NavLink to="/nouveau" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
             + Publier
           </NavLink>
+          {user ? (
+            <button
+              className="nav-link"
+              style={{ background: 'transparent', border: 'none', cursor: 'pointer' }}
+              onClick={() => { dispatch(logout()); navigate('/login'); }}
+            >
+              Deconnexion ({user.name})
+            </button>
+          ) : (
+            <NavLink to="/login" className={({ isActive }) => (isActive ? 'nav-link active' : 'nav-link')}>
+              Connexion
+            </NavLink>
+          )}
         </nav>
       </div>
     </header>
