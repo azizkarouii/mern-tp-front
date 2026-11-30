@@ -1,86 +1,71 @@
 import express from 'express';
 import cors from 'cors';
+import authRoutes from './routes/authRoutes.js';
+import { protect } from './middleware/authMiddleware.js';
 
 const app = express();
 const PORT = 5000;
 
-// 1. Autoriser les requetes cross-origin depuis le client React Vite (:5173)
 app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
-
-// 2. Parser automatiquement le corps JSON des requetes POST
 app.use(express.json());
 
-// Base d'articles initiale (simulant la collection MongoDB)
 let articles = [
   {
     id: 1,
-    titre: "L'essor du MERN Stack en 2026",
-    auteur: 'Dr. Gueddes',
-    categorie: 'Architecture',
-    contenu: 'Le couplage de Node.js, Express, MongoDB et React permet de construire des applications Single-Page reactives et modulaires.'
+    titre: 'Securite Stateless avec JWT',
+    auteur: 'Dr. Abdelweheb GUEDDES',
+    categorie: 'Cybersecurite',
+    contenu: 'Un jeton JWT signe avec HMAC-SHA256 permet au serveur Express de verifier l identite du client sans stocker de session en RAM.'
   },
   {
     id: 2,
-    titre: 'Securite Stateless avec JWT',
+    titre: 'Gestion de Session dans Redux Toolkit',
     auteur: 'Ing. Slim',
-    categorie: 'Cybersecurite',
-    contenu: 'Les jetons signes cryptographiquement remplacent les sessions serveur en memoire et facilitent la montee en charge.'
+    categorie: 'Architecture',
+    contenu: 'Stocker { user, token } dans un authSlice Redux permet de suivre auth/loginSuccess et auth/logout en direct dans Redux DevTools.'
   },
   {
     id: 3,
-    titre: 'Flux Unidirectionnel Redux Toolkit',
-    auteur: 'Dr. Gueddes',
+    titre: 'Composant Sentinelle ProtectedRoute',
+    auteur: 'Dr. Abdelweheb GUEDDES',
     categorie: 'Front-End',
-    contenu: 'Utilisation conjointe de createSlice et Immer pour garantir des mises a jour d etat predictibles et tracables.'
-  },
-  {
-    id: 4,
-    titre: 'Communication Asynchrone avec Axios',
-    auteur: 'Dr. Gueddes',
-    categorie: 'Back-End',
-    contenu: 'Une instance Axios centralisee simplifie les appels HTTP GET, POST et DELETE entre React Router et Express.'
+    contenu: 'Un wrapper de 8 lignes lit state.auth.user via useSelector() et redirige les visiteurs non connectes vers /login.'
   }
 ];
 
-// GET /api/articles : Retourne la liste complete
-app.get('/api/articles', (req, res) => {
-  res.status(200).json(articles);
-});
+app.use('/api/auth', authRoutes);
 
-// GET /api/articles/:id : Retourne un article par son identifiant
+app.get('/api/articles', (req, res) => res.status(200).json(articles));
+
 app.get('/api/articles/:id', (req, res) => {
-  const id = parseInt(req.params.id, 10);
-  const article = articles.find((a) => a.id === id);
-  if (!article) {
-    return res.status(404).json({ message: 'Article introuvable sur le serveur.' });
-  }
+  const article = articles.find((a) => a.id === parseInt(req.params.id, 10));
+  if (!article) return res.status(404).json({ message: 'Article introuvable.' });
   res.status(200).json(article);
 });
 
-// POST /api/articles : Ajoute un nouvel article
-app.post('/api/articles', (req, res) => {
-  const { titre, categorie, contenu, auteur } = req.body;
+app.post('/api/articles', protect, (req, res) => {
+  const { titre, categorie, contenu } = req.body;
   if (!titre || !contenu) {
-    return res.status(400).json({ message: 'Le titre et le contenu sont obligatoires.' });
+    return res.status(400).json({ message: 'Titre et contenu requis.' });
   }
   const nouvelArticle = {
     id: Date.now(),
     titre,
-    categorie: categorie || 'Architecture',
-    auteur: auteur || 'Etudiant Polytechnique',
+    categorie: categorie || 'Cybersecurite',
+    auteur: req.user.name,
     contenu
   };
   articles = [nouvelArticle, ...articles];
   res.status(201).json(nouvelArticle);
 });
 
-// DELETE /api/articles/:id : Supprime un article
-app.delete('/api/articles/:id', (req, res) => {
+app.delete('/api/articles/:id', protect, (req, res) => {
   const id = parseInt(req.params.id, 10);
   articles = articles.filter((a) => a.id !== id);
-  res.status(200).json({ message: 'Article supprime avec succes.', id });
+  res.status(200).json({ message: 'Article supprime.', id });
 });
 
 app.listen(PORT, () => {
-  console.log(`[API Express + CORS] Serveur actif sur http://localhost:${PORT}/api/articles`);
+  console.log(`[API Express + JWT] Serveur actif sur http://localhost:${PORT}`);
+  console.log('Compte test : etudiant@polytecsousse.tn / mern2026');
 });
