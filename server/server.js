@@ -1,13 +1,34 @@
+import 'dotenv/config'; // Charge GEMINI_API_KEY et CORS_ORIGINS depuis .env
 import express from 'express';
 import cors from 'cors';
 import authRoutes from './routes/authRoutes.js';
+import aiRoutes from './routes/aiRoutes.js';
 import { protect } from './middleware/authMiddleware.js';
 
 const app = express();
 const PORT = 5000;
 
-app.use(cors({ origin: ['http://localhost:5173', 'http://127.0.0.1:5173'] }));
+// 1. CORS dynamique : autorise localhost en dev + l'URL Vercel en production
+const allowedOrigins = (process.env.CORS_ORIGINS || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim());
+
+app.use(cors({
+  origin: (origin, cb) => {
+    if (!origin || allowedOrigins.includes(origin)) return cb(null, true);
+    cb(new Error('Origine bloquee par CORS_ORIGINS'));
+  }
+}));
 app.use(express.json());
+
+// 2. Sonde de disponibilite verifiee par Render a chaque deploiement
+app.get('/api/health', (req, res) => {
+  res.status(200).json({
+    status: 'OK',
+    database: 'memory-demo',
+    uptimeSeconds: Math.floor(process.uptime())
+  });
+});
 
 let articles = [
   {
@@ -34,6 +55,7 @@ let articles = [
 ];
 
 app.use('/api/auth', authRoutes);
+app.use('/api/ai', aiRoutes);
 
 app.get('/api/articles', (req, res) => res.status(200).json(articles));
 

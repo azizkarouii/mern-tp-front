@@ -7,6 +7,8 @@ export default function ArticleDetail() {
   const navigate = useNavigate();
   const [article, setArticle] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [synthese, setSynthese] = useState(null);
+  const [loadingAI, setLoadingAI] = useState(false);
 
   useEffect(() => {
     async function fetchOne() {
@@ -27,6 +29,16 @@ export default function ArticleDetail() {
     navigate('/articles');
   };
 
+  const handleResumer = async () => {
+    try {
+      setLoadingAI(true);
+      const res = await api.post('/ai/summarize', { titre: article.titre, contenu: article.contenu });
+      setSynthese(res.data); // { points: [string, string, string], tempsLecture: number }
+    } finally {
+      setLoadingAI(false);
+    }
+  };
+
   if (loading) return <p>Chargement...</p>;
 
   if (!article) {
@@ -44,6 +56,17 @@ export default function ArticleDetail() {
       <h1 style={{ fontSize: '1.8rem', margin: '12px 0 8px' }}>{article.titre}</h1>
       <p style={{ color: '#64748b', marginBottom: '20px' }}>Par <strong>{article.auteur}</strong> &bull; ID #{article.id}</p>
       <p style={{ lineHeight: 1.7, color: '#1e293b' }}>{article.contenu}</p>
+      <button type="button" onClick={handleResumer} disabled={loadingAI} style={{ marginTop: '16px', padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontWeight: '600', cursor: 'pointer' }}>
+        {loadingAI ? 'Analyse en cours...' : 'Resumer en 3 points cles'}
+      </button>
+      {synthese && (
+        <div style={{ marginTop: '14px', padding: '14px', borderRadius: '8px', background: '#f0fdf4', border: '1px solid #bbf7d0' }}>
+          <strong>Synthese Express ({synthese.tempsLecture} min de lecture)</strong>
+          <ul style={{ marginTop: '8px', paddingLeft: '20px' }}>
+            {synthese.points.map((pt, i) => <li key={i}>{pt}</li>)}
+          </ul>
+        </div>
+      )}
       <div style={{ marginTop: '24px', paddingTop: '14px', borderTop: '1px solid #e2e8f0' }}>
         <Link to="/articles" style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>&larr; Retour a la liste</Link>
         <button onClick={handleDelete} style={{ marginLeft: '16px', padding: '6px 12px', borderRadius: '6px', border: '1px solid #b91c1c', background: 'white', color: '#b91c1c', cursor: 'pointer' }}>

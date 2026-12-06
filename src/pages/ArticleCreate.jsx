@@ -7,6 +7,7 @@ export default function ArticleCreate() {
   const [categorie, setCategorie] = useState('Architecture');
   const [contenu, setContenu] = useState('');
   const [erreur, setErreur] = useState('');
+  const [loadingAI, setLoadingAI] = useState(false);
 
   const navigate = useNavigate();
 
@@ -18,6 +19,21 @@ export default function ArticleCreate() {
     }
     await api.post('/articles', { titre, categorie, contenu });
     navigate('/articles');
+  };
+
+  const handleGenererIA = async () => {
+    if (!titre.trim()) return setErreur('Saisissez d abord un titre.');
+    try {
+      setErreur('');
+      setLoadingAI(true);
+      // L'intercepteur Axios (Seance 8) lit store.getState().auth.token automatiquement
+      const res = await api.post('/ai/draft', { titre });
+      setContenu(res.data.brouillon);
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur assistant Gemini.');
+    } finally {
+      setLoadingAI(false);
+    }
   };
 
   return (
@@ -43,6 +59,9 @@ export default function ArticleCreate() {
           <label style={{ display: 'block', fontWeight: 'bold', fontSize: '0.85rem', marginBottom: '4px' }}>Contenu</label>
           <textarea rows="4" value={contenu} onChange={(e) => setContenu(e.target.value)} style={{ width: '100%', padding: '10px', borderRadius: '6px', border: '1px solid #cbd5e1' }} />
         </div>
+        <button type="button" onClick={handleGenererIA} disabled={loadingAI} style={{ padding: '10px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontWeight: '600', cursor: 'pointer' }}>
+          {loadingAI ? 'Generation Gemini...' : 'Generer brouillon (Gemini)'}
+        </button>
         <button type="submit" className="btn-primary">Enregistrer sur Express</button>
       </form>
     </div>

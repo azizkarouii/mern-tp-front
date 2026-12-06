@@ -3,7 +3,7 @@ import { store } from '../redux/store';
 
 // Instance Axios centralisée pointant vers le serveur Express
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
+  baseURL: import.meta.env.VITE_API_URL || 'http://localhost:5000/api',
 });
 
 // Intercepteur exécuté automatiquement avant chaque requête HTTP
