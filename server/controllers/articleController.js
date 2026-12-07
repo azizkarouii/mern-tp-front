@@ -52,7 +52,7 @@ const getMyArticles = async (req, res) => {
 // 3. Créer un nouvel article (POST /api/articles)
 const createArticle = async (req, res) => {
     try {
-        const { title, content, authorId } = req.body;
+        const { title, content, authorId, categorie } = req.body;
 
         if (!title || !content || !authorId) {
             return res.status(400).json({
@@ -71,6 +71,7 @@ const createArticle = async (req, res) => {
         const newArticle = await Article.create({
             title,
             content,
+            categorie,
             author: authorId
         });
 

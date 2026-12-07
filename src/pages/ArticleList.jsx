@@ -38,7 +38,7 @@ export default function ArticleList() {
       </div>
 
       <div style={{ display: 'flex', gap: '8px', marginBottom: '16px' }}>
-        {['Tous', 'Architecture', 'Front-End', 'Back-End'].map((cat) => (
+        {['Tous', 'Architecture', 'Front-End', 'Back-End', 'Cybersecurite'].map((cat) => (
           <button
             key={cat}
             className={categorieActive === cat ? 'filter-btn active' : 'filter-btn'}
@@ -51,15 +51,15 @@ export default function ArticleList() {
 
       <div className="card-grid">
         {articlesFiltres.map((article) => (
-          <div key={article.id} className="card">
+          <div key={article._id} className="card">
             <div>
               <span className="badge">{article.categorie}</span>
-              <h3 style={{ fontSize: '1.2rem', margin: '10px 0 6px' }}>{article.titre}</h3>
-              <p style={{ fontSize: '0.85rem', color: '#64748b' }}>Auteur : {article.auteur}</p>
-              <p style={{ marginTop: '10px', color: '#334155' }}>{article.contenu}</p>
+              <h3 style={{ fontSize: '1.2rem', margin: '10px 0 6px' }}>{article.title}</h3>
+              <p style={{ fontSize: '0.85rem', color: '#64748b' }}>Auteur : {article.author?.name}</p>
+              <p style={{ marginTop: '10px', color: '#334155' }}>{article.content}</p>
             </div>
             <div style={{ marginTop: '16px', paddingTop: '12px', borderTop: '1px solid #f1f5f9' }}>
-              <Link to={`/articles/${article.id}`} style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>
+              <Link to={`/articles/${article._id}`} style={{ color: '#2563eb', fontWeight: '600', textDecoration: 'none' }}>
                 Lire le detail &rarr;
               </Link>
             </div>

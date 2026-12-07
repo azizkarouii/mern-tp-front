@@ -15,9 +15,10 @@ export default function Login() {
     e.preventDefault();
     try {
       setErreur('');
-      const res = await api.post('/auth/login', { email, password });
-      // Envoie { token, user } au reducer authSlice
-      dispatch(loginSuccess({ token: res.data.token, user: res.data.user }));
+      const res = await api.post('/users/login', { email, password });
+      // La reponse MongoDB est a plat : { _id, name, email, role, token }
+      const { token, ...user } = res.data;
+      dispatch(loginSuccess({ token, user }));
       navigate('/articles');
     } catch (err) {
       setErreur(err.response?.data?.message || 'Identifiants invalides.');

@@ -12,7 +12,7 @@ export default function Register() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     try {
-      await api.post('/auth/register', { name, email, password });
+      await api.post('/users/register', { name, email, password });
       navigate('/login');
     } catch (err) {
       setErreur(err.response?.data?.message || 'Erreur lors de l inscription.');

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import api from '../services/api';
 
 export default function ArticleCreate() {
@@ -10,6 +11,7 @@ export default function ArticleCreate() {
   const [loadingAI, setLoadingAI] = useState(false);
 
   const navigate = useNavigate();
+  const user = useSelector((state) => state.auth.user);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -17,8 +19,12 @@ export default function ArticleCreate() {
       setErreur('Veuillez remplir le titre et le contenu.');
       return;
     }
-    await api.post('/articles', { titre, categorie, contenu });
-    navigate('/articles');
+    try {
+      await api.post('/articles', { title: titre, content: contenu, categorie, authorId: user._id });
+      navigate('/articles');
+    } catch (err) {
+      setErreur(err.response?.data?.message || 'Erreur lors de la publication.');
+    }
   };
 
   const handleGenererIA = async () => {

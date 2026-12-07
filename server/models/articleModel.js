@@ -13,6 +13,11 @@ const articleSchema = new mongoose.Schema(
             required: [true, 'Le contenu est obligatoire']
         },
 
+        categorie: {
+            type: String,
+            trim: true
+        },
+
         author: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',

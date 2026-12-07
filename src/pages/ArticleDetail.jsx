@@ -32,7 +32,7 @@ export default function ArticleDetail() {
   const handleResumer = async () => {
     try {
       setLoadingAI(true);
-      const res = await api.post('/ai/summarize', { titre: article.titre, contenu: article.contenu });
+      const res = await api.post('/ai/summarize', { titre: article.title, contenu: article.content });
       setSynthese(res.data); // { points: [string, string, string], tempsLecture: number }
     } finally {
       setLoadingAI(false);
@@ -53,9 +53,9 @@ export default function ArticleDetail() {
   return (
     <article style={{ background: 'white', padding: '28px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
       <span className="badge">{article.categorie}</span>
-      <h1 style={{ fontSize: '1.8rem', margin: '12px 0 8px' }}>{article.titre}</h1>
-      <p style={{ color: '#64748b', marginBottom: '20px' }}>Par <strong>{article.auteur}</strong> &bull; ID #{article.id}</p>
-      <p style={{ lineHeight: 1.7, color: '#1e293b' }}>{article.contenu}</p>
+      <h1 style={{ fontSize: '1.8rem', margin: '12px 0 8px' }}>{article.title}</h1>
+      <p style={{ color: '#64748b', marginBottom: '20px' }}>Par <strong>{article.author?.name}</strong> &bull; ID #{article._id}</p>
+      <p style={{ lineHeight: 1.7, color: '#1e293b' }}>{article.content}</p>
       <button type="button" onClick={handleResumer} disabled={loadingAI} style={{ marginTop: '16px', padding: '8px 14px', borderRadius: '8px', border: 'none', background: '#7c3aed', color: 'white', fontWeight: '600', cursor: 'pointer' }}>
         {loadingAI ? 'Analyse en cours...' : 'Resumer en 3 points cles'}
       </button>
